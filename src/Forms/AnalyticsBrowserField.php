@@ -12,12 +12,12 @@ class AnalyticsBrowserField extends AnalyticsField
 {
     protected $schemaComponent = 'AnalyticsBrowserField';
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         if(!$title) {
             $title = _t(self::class . '.TITLE', 'Browsers');
         }
         $this->addExtraClass('analytics-browser-field');
-        parent::__construct($title, []);
+        parent::__construct($title);
     }
 
     #[Override]

@@ -12,12 +12,12 @@ class AnalyticsDeviceField extends AnalyticsField
 {
     protected $schemaComponent = 'AnalyticsDeviceField';
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         if(!$title) {
             $title = _t(self::class . '.TITLE', 'Devices');
         }
         $this->addExtraClass('analytics-device-field');
-        parent::__construct($title, []);
+        parent::__construct($title);
     }
 
     #[Override]

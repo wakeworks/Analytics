@@ -13,12 +13,12 @@ class AnalyticsPagesField extends AnalyticsField
 {
     protected $schemaComponent = 'AnalyticsPagesField';
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         if(!$title) {
             $title = _t(self::class . '.TITLE', 'Most viewed pages');
         }
         $this->addExtraClass('analytics-pages-field');
-        parent::__construct($title, []);
+        parent::__construct($title);
     }
 
     #[Override]

@@ -14,7 +14,7 @@ class AnalyticsField extends FieldGroup
 {
     protected $schemaDataType = FormField::SCHEMA_DATA_TYPE_CUSTOM;
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         $this->addExtraClass('analytics-field');
         $this->setFieldHolderTemplate(AnalyticsField::class);
         $this->setSmallFieldHolderTemplate(AnalyticsField::class);

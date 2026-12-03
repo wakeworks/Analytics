@@ -12,12 +12,12 @@ class AnalyticsOSField extends AnalyticsField
 {
     protected $schemaComponent = 'AnalyticsOSField';
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         if(!$title) {
             $title = _t(self::class . '.TITLE', 'Operating Systems');
         }
         $this->addExtraClass('analytics-os-field');
-        parent::__construct($title, []);
+        parent::__construct($title);
     }
 
     #[Override]
