@@ -9,11 +9,11 @@ use SilverStripe\Subsites\Model\Subsite;
 use SilverStripe\Subsites\State\SubsiteState;
 
 class SubsitesExtension extends Extension {
-    private static $has_one = [
+    private static array $has_one = [
         'Subsite' => Subsite::class
     ];
 
-    public function updateProcessAfterDelegate(HTTPRequest $request, HTTPResponse $response) {
+    public function updateProcessAfterDelegate(HTTPRequest $request, HTTPResponse $response): void {
         $currentSubsiteId = SubsiteState::singleton()->getSubsiteId();
 
         // This means we're on the main page, then we leave SubsiteID at null
@@ -21,6 +21,6 @@ class SubsitesExtension extends Extension {
             return;
         }
 
-        $this->owner->SubsiteID = $currentSubsiteId;
+        $this->getOwner()->SubsiteID = $currentSubsiteId;
     }
 }

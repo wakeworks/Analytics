@@ -2,6 +2,7 @@
 
 namespace WakeWorks\Analytics\Forms;
 
+use SilverStripe\Subsites\State\SubsiteState;
 use Override;
 use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FormField;
@@ -30,7 +31,7 @@ class AnalyticsField extends FieldGroup
         return $state;
     }
 
-    public function createSQLSelect($unique = false) {
+    public function createSQLSelect($unique = false): SQLSelect {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $query = new SQLSelect();
         $query->setFrom("\"{$table}\"");
@@ -40,7 +41,7 @@ class AnalyticsField extends FieldGroup
 
         // Check for extensions
         if(AnalyticsLog::has_extension(SubsitesExtension::class)) {
-            $currentId = \SilverStripe\Subsites\State\SubsiteState::singleton()->getSubsiteId();
+            $currentId = SubsiteState::singleton()->getSubsiteId();
             if($currentId) {
                 $query->addWhere("\"{$table}\".\"SubsiteID\" = {$currentId}");
             } else {

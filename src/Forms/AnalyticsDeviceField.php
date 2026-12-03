@@ -28,7 +28,10 @@ class AnalyticsDeviceField extends AnalyticsField
         return $state;
     }
 
-    private function getDevices() {
+    /**
+     * @return mixed[]
+     */
+    private function getDevices(): array {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $query = parent::createSQLSelect(true);
         $query->setFrom("\"{$table}\"");
@@ -37,6 +40,7 @@ class AnalyticsDeviceField extends AnalyticsField
         $query->setGroupBy("\"{$table}\".\"DeviceType\"");
         $query->setOrderBy("Count", "DESC");
         $query->setLimit(20);
+
         $result = $query->execute();
 
         $map = [];

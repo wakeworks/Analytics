@@ -29,13 +29,14 @@ class AnalyticsHitsField extends AnalyticsField
         return $state;
     }
 
-    private function getDailyState($unique = false) {
+    private function getDailyState(bool $unique = false): array {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $query = parent::createSQLSelect($unique);
         $query->setSelect("\"{$table}\".\"Date\" as Date");
         $query->addSelect("COUNT(*) as Count");
         $query->setGroupBy("\"{$table}\".\"Date\"");
         $query->setOrderBy("Date");
+
         $result = $query->execute();
 
         $map = $result->map();

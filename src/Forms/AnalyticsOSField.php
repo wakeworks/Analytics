@@ -28,7 +28,10 @@ class AnalyticsOSField extends AnalyticsField
         return $state;
     }
 
-    private function getOS() {
+    /**
+     * @return mixed[]
+     */
+    private function getOS(): array {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $query = parent::createSQLSelect(true);
         $query->setSelect("\"{$table}\".\"OSName\"");
@@ -36,6 +39,7 @@ class AnalyticsOSField extends AnalyticsField
         $query->setGroupBy("\"{$table}\".\"OSName\"");
         $query->setOrderBy("Count", "DESC");
         $query->setLimit(20);
+
         $result = $query->execute();
 
         $map = [];

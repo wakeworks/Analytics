@@ -10,22 +10,22 @@ use SilverStripe\ORM\Queries\SQLDelete;
 
 class AnalyticsVerification extends DataObject {
 
-    private static $table_name = 'AnalyticsVerification';
+    private static string $table_name = 'AnalyticsVerification';
 
-    private static $db = [
+    private static array $db = [
         'UUID' => 'Varchar(36)',
         'Data' => 'Text'
     ];
 
-    private static $indexes = [
+    private static array $indexes = [
         'UUID' => [
             'type' => 'unique',
             'columns' => ['UUID']
         ]
     ];
 
-    public static function generate_and_write($analyticsLog) {
-        $verification = new AnalyticsVerification();
+    public static function generate_and_write($analyticsLog): AnalyticsVerification {
+        $verification = AnalyticsVerification::create();
         $verification->UUID = Uuid::uuid4()->toString();
         $verification->Data = json_encode($analyticsLog->toMap());
         $verification->write();
@@ -33,11 +33,11 @@ class AnalyticsVerification extends DataObject {
         return $verification;
     }
 
-    public static function get_by_uuid($uuid) {
+    public static function get_by_uuid($uuid): ?DataObject {
         return AnalyticsVerification::get()->filter(['UUID' => $uuid])->first();
     }
 
-    public static function garbage_collection() {
+    public static function garbage_collection(): void {
         $fiveMinutesAgo = new DateTime();
         $fiveMinutesAgo->sub(new DateInterval('PT' . '5' . 'M'));
 
@@ -48,9 +48,9 @@ class AnalyticsVerification extends DataObject {
         $query->execute();
     }
 
-    public function dataToAnalyticsLog() {
+    public function dataToAnalyticsLog(): AnalyticsLog {
         $decoded = json_decode($this->Data, true);
-        $analyticsLog = new AnalyticsLog();
+        $analyticsLog = AnalyticsLog::create();
         $analyticsLog->update($decoded);
 
         return $analyticsLog;

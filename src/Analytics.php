@@ -4,10 +4,11 @@ namespace WakeWorks\Analytics;
 
 class Analytics {
 
-    private $analytics_log = null;
-    private $disabled = false;
+    private $analytics_log;
 
-    public function setAnalyticsLog($analyticsLog) {
+    private bool $disabled = false;
+
+    public function setAnalyticsLog($analyticsLog): void {
         $this->analytics_log = $analyticsLog;
     }
 
@@ -15,11 +16,11 @@ class Analytics {
         return $this->analytics_log;
     }
 
-    public function disable() {
+    public function disable(): void {
         $this->disabled = true;
     }
 
-    public function enable() {
+    public function enable(): void {
         $this->disabled = false;
     }
 

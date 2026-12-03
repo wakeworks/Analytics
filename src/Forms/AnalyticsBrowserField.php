@@ -28,7 +28,10 @@ class AnalyticsBrowserField extends AnalyticsField
         return $state;
     }
 
-    private function getBrowsers() {
+    /**
+     * @return mixed[]
+     */
+    private function getBrowsers(): array {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $query = parent::createSQLSelect(true);
         $query->setSelect("\"{$table}\".\"BrowserName\"");
@@ -36,6 +39,7 @@ class AnalyticsBrowserField extends AnalyticsField
         $query->setGroupBy("\"{$table}\".\"BrowserName\"");
         $query->setOrderBy("Count", "DESC");
         $query->setLimit(20);
+
         $result = $query->execute();
 
         $map = [];
