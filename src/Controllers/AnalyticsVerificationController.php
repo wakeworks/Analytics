@@ -13,11 +13,11 @@ use WakeWorks\Analytics\Models\AnalyticsVerification;
 
 class AnalyticsVerificationController extends Controller {
 
-    private static $allowed_actions = [
+    private static array $allowed_actions = [
         'imageverification'
     ];
 
-    private static $url_handlers = [
+    private static array $url_handlers = [
         'imageverification/$UUID' => 'imageverification'
     ];
 
@@ -33,23 +33,24 @@ class AnalyticsVerificationController extends Controller {
         return $this->httpError(404);
     }
 
-    public function imageverification(HTTPRequest $request) {
+    public function imageverification(HTTPRequest $request): HTTPResponse {
         // We set the session in the request before, so if it's not there, it's probably a bot.
         if(!$request->getSession()->get(AnalyticsProcessorMiddleware::class . 'Visited')) {
-            return new HTTPResponse('', 204);
+            return HTTPResponse::create('', 204);
         }
 
         $uuid = $request->param('UUID');
         $verification = AnalyticsVerification::get_by_uuid($uuid);
         if(!$verification) {
-            return new HTTPResponse('Bad request', 400);
+            return HTTPResponse::create('Bad request', 400);
         }
 
         $model = $verification->dataToAnalyticsLog();
         $model->write();
+
         $verification->delete();
         AnalyticsVerification::garbage_collection();
-        return new HTTPResponse('', 204);
+        return HTTPResponse::create('', 204);
     }
 
 }

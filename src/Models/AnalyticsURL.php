@@ -6,9 +6,9 @@ use SilverStripe\ORM\DataObject;
 
 class AnalyticsURL extends DataObject {
 
-    private static $table_name = 'AnalyticsURL';
+    private static string $table_name = 'AnalyticsURL';
 
-    private static $db = [
+    private static array $db = [
         'URL' => 'Varchar(4096)'
     ];
 
@@ -16,12 +16,11 @@ class AnalyticsURL extends DataObject {
         $existing = AnalyticsURL::get()->filter(['URL' => $url])->first();
 
         if(!$existing) {
-            $newUrl = new AnalyticsURL();
+            $newUrl = AnalyticsURL::create();
             $newUrl->URL = $url;
             $newUrl->write();
             return $newUrl;
-        } else {
-            return $existing;
         }
+        return $existing;
     }
 }

@@ -12,12 +12,12 @@ class AnalyticsOSField extends AnalyticsField
 {
     protected $schemaComponent = 'AnalyticsOSField';
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         if(!$title) {
             $title = _t(self::class . '.TITLE', 'Operating Systems');
         }
         $this->addExtraClass('analytics-os-field');
-        parent::__construct($title, []);
+        parent::__construct($title);
     }
 
     #[Override]
@@ -28,7 +28,10 @@ class AnalyticsOSField extends AnalyticsField
         return $state;
     }
 
-    private function getOS() {
+    /**
+     * @return mixed[]
+     */
+    private function getOS(): array {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $query = parent::createSQLSelect(true);
         $query->setSelect("\"{$table}\".\"OSName\"");
@@ -36,6 +39,7 @@ class AnalyticsOSField extends AnalyticsField
         $query->setGroupBy("\"{$table}\".\"OSName\"");
         $query->setOrderBy("Count", "DESC");
         $query->setLimit(20);
+
         $result = $query->execute();
 
         $map = [];

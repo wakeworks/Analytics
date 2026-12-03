@@ -12,7 +12,7 @@ use WakeWorks\Analytics\Analytics;
 use WakeWorks\Analytics\Middlewares\AnalyticsProcessorMiddleware;
 
 class ControllerExtension extends Extension {
-    public function onAfterInit() {
+    public function onAfterInit(): void {
         if(!Config::inst()->get(AnalyticsProcessorMiddleware::class, 'enabled')) {
             return;
         }
@@ -21,12 +21,12 @@ class ControllerExtension extends Extension {
         $currentModel = $analytics->getAnalyticsLog();
 
         // disable dev urls
-        if(is_a($this->owner, DevelopmentAdmin::class)) {
+        if($this->getOwner() instanceof DevelopmentAdmin) {
             $analytics->disable();
         }
 
         //disable /Security urls
-        if(is_a($this->owner, Security::class)) {
+        if($this->getOwner() instanceof Security) {
             $analytics->disable();
         }
 

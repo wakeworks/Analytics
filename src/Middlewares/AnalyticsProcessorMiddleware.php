@@ -23,10 +23,13 @@ use WakeWorks\Analytics\Models\AnalyticsVerification;
 class AnalyticsProcessorMiddleware implements HTTPMiddleware {
     use Configurable;
 
-    private static $enabled = true;
-    private static $image_verification = false;
-    private static $preserve_for_days = 365;
-    private static $gc_divisor = 0;
+    private static bool $enabled = true;
+
+    private static bool $image_verification = false;
+
+    private static int $preserve_for_days = 365;
+
+    private static int $gc_divisor = 0;
 
     public function process(HTTPRequest $request, callable $delegate)
     {
@@ -36,19 +39,19 @@ class AnalyticsProcessorMiddleware implements HTTPMiddleware {
 
         $analytics = Injector::inst()->get(Analytics::class);
         $analytics->enable();
-        $analytics->setAnalyticsLog(new AnalyticsLog());
+        $analytics->setAnalyticsLog(AnalyticsLog::create());
 
         if(is_int($this->config()->get('gc_divisor')) && $this->config()->get('gc_divisor') > 0) {
             $randomNumber = mt_rand(1, $this->config()->get('gc_divisor'));
             if($randomNumber === 1) {
-                (new AnalyticsGarbageCollectionTask())->run(
+                (AnalyticsGarbageCollectionTask::create())->run(
                     new ArrayInput([]),
-                    new PolyOutput(PolyOutput::FORMAT_HTML, PolyOutput::VERBOSITY_SILENT)
+                    PolyOutput::create(PolyOutput::FORMAT_HTML, PolyOutput::VERBOSITY_SILENT)
                 );
             }
         }
 
-        $insertImageTracking = !!$this->config()->get('image_verification');
+        $insertImageTracking = (bool) $this->config()->get('image_verification');
 
         $userAgent = $_SERVER['HTTP_USER_AGENT'] ?? '';
 
@@ -92,7 +95,9 @@ class AnalyticsProcessorMiddleware implements HTTPMiddleware {
         }
 
         // URLs can change after delegation (e.g. null to home), set after
-        if(!$currentModel->URLID) $currentModel->URLID = AnalyticsURL::find_or_create($url)->ID;
+        if (!$currentModel->URLID) {
+            $currentModel->URLID = AnalyticsURL::find_or_create($url)->ID;
+        }
 
         $currentModel->processAfterDelegate($request, $response);
 
@@ -122,7 +127,7 @@ class AnalyticsProcessorMiddleware implements HTTPMiddleware {
         return $response;
     }
 
-    public function isAdminUrl($url)
+    public function isAdminUrl($url): bool
     {
         if (class_exists(AdminRootController::class)) {
             $adminUrl = AdminRootController::config()->get('url_base');
@@ -133,17 +138,19 @@ class AnalyticsProcessorMiddleware implements HTTPMiddleware {
         return str_starts_with((string) $url, (string) $adminUrl);
     }
 
-    public function isBlockedUrl($url) {
+    public function isBlockedUrl($url): bool {
         return str_starts_with((string) $url, 'Security') && !str_starts_with((string) $url, 'Security/login') && strpos((string) $url, 'UserDefinedFormController/ping');
     }
 
-    public function isAllowedStatusCode($statusCode) {
+    public function isAllowedStatusCode($statusCode): bool {
         return $statusCode >= 200 && $statusCode <= 204;
     }
 
     public function userHasCMSAccess() {
         $currentUser = Security::getCurrentUser();
-        if(!$currentUser) return false;
+        if (!$currentUser) {
+            return false;
+        }
 
         return Permission::checkMember($currentUser, 'CMS_ACCESS');
     }

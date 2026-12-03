@@ -13,12 +13,12 @@ class AnalyticsPagesField extends AnalyticsField
 {
     protected $schemaComponent = 'AnalyticsPagesField';
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         if(!$title) {
             $title = _t(self::class . '.TITLE', 'Most viewed pages');
         }
         $this->addExtraClass('analytics-pages-field');
-        parent::__construct($title, []);
+        parent::__construct($title);
     }
 
     #[Override]
@@ -32,7 +32,7 @@ class AnalyticsPagesField extends AnalyticsField
         return $state;
     }
 
-    private function getPages() {
+    private function getPages(): array {
         $params = [];
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $siteTreeTable = DataObject::getSchema()->tableName(SiteTree::class);
@@ -51,6 +51,7 @@ class AnalyticsPagesField extends AnalyticsField
         $query->setGroupBy("\"{$table}\".\"PageID\"");
         $query->setOrderBy("Count", "DESC");
         $query->setLimit(20);
+
         $result = $query->execute();
 
         $obj = [];
@@ -58,17 +59,17 @@ class AnalyticsPagesField extends AnalyticsField
             $pageId = reset($record);
             $pageTitle = next($record) ?? '';
             $count = next($record);
-            array_push($obj, [
+            $obj[] = [
                 'ID' => $pageId,
                 'Count' => $count,
                 'Title' => $pageTitle
-            ]);
+            ];
         }
 
         return $obj;
     }
 
-    private function getUrls() {
+    private function getUrls(): array {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $urlTable = DataObject::getSchema()->tableName(AnalyticsURL::class);
         $query = parent::createSQLSelect();
@@ -81,6 +82,7 @@ class AnalyticsPagesField extends AnalyticsField
         $query->setGroupBy("\"{$table}\".\"URLID\"");
         $query->setOrderBy("Count", "DESC");
         $query->setLimit(20);
+
         $result = $query->execute();
 
         $obj = [];
@@ -89,11 +91,11 @@ class AnalyticsPagesField extends AnalyticsField
             $url = next($record);
             $pageId = next($record);
             $count = next($record);
-            array_push($obj, [
+            $obj[] = [
                 'URL' => $url,
                 'Count' => $count,
                 'PageID' => $pageId
-            ]);
+            ];
         }
 
         return $obj;

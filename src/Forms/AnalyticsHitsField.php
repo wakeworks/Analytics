@@ -10,12 +10,12 @@ class AnalyticsHitsField extends AnalyticsField
 {
     protected $schemaComponent = 'AnalyticsHitsField';
 
-    public function __construct(string $title = null) {
+    public function __construct(?string $title = null) {
         if(!$title) {
             $title = _t(self::class . '.TITLE', 'Daily visitors');
         }
         $this->addExtraClass('analytics-hits-field');
-        parent::__construct($title, []);
+        parent::__construct($title);
     }
 
     #[Override]
@@ -29,13 +29,14 @@ class AnalyticsHitsField extends AnalyticsField
         return $state;
     }
 
-    private function getDailyState($unique = false) {
+    private function getDailyState(bool $unique = false): array {
         $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
         $query = parent::createSQLSelect($unique);
         $query->setSelect("\"{$table}\".\"Date\" as Date");
         $query->addSelect("COUNT(*) as Count");
         $query->setGroupBy("\"{$table}\".\"Date\"");
         $query->setOrderBy("Date");
+
         $result = $query->execute();
 
         $map = $result->map();
