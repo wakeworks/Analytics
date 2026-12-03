@@ -3,6 +3,7 @@ import React, { Component } from 'react';
 import fieldHolder from 'components/FieldHolder/FieldHolder';
 import Chart from "react-apexcharts";
 import Skeleton from 'react-loading-skeleton'
+import { getDaysShown, setDaysShown } from 'lib/analyticsRange';
 
 class AnalyticsHitsField extends Component {
     constructor(props) {
@@ -10,7 +11,7 @@ class AnalyticsHitsField extends Component {
 
         let populatedChartData = this.populateChartData(props.chartData);
 
-        let defaultDaysShown = localStorage.getItem('AnalyticsHitsField.daysShown') || 30;
+        let defaultDaysShown = getDaysShown();
         this.state = {
             ...populatedChartData,
             daysShown: defaultDaysShown,
@@ -89,13 +90,15 @@ class AnalyticsHitsField extends Component {
     }
 
     handleDaysShownChange(event) {
+        const days = parseInt(event.currentTarget.value, 10);
         this.setState({
-            daysShown: event.currentTarget.value,
-            filteredHits: this.filterSeries(this.state.hitsSeries, event.currentTarget.value),
-            filteredUnique: this.filterSeries(this.state.uniqueSeries, event.currentTarget.value)
+            daysShown: days,
+            filteredHits: this.filterSeries(this.state.hitsSeries, days),
+            filteredUnique: this.filterSeries(this.state.uniqueSeries, days)
         });
 
-        localStorage.setItem('AnalyticsHitsField.daysShown', event.currentTarget.value);
+        // Notifies all other analytics fields, which reload their data for this range
+        setDaysShown(days);
     }
 
     render() {

@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import fieldHolder from 'components/FieldHolder/FieldHolder';
+import withDateRange from 'lib/withDateRange';
 import Chart from "react-apexcharts";
 import Skeleton from 'react-loading-skeleton'
 import fetch from 'isomorphic-fetch';
@@ -42,4 +43,4 @@ class AnalyticsOSField extends Component {
     }
 }
 
-export default fieldHolder(AnalyticsOSField);
+export default fieldHolder(withDateRange(AnalyticsOSField, 'AnalyticsOSField'));

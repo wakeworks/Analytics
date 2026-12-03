@@ -4,6 +4,9 @@ namespace WakeWorks\Analytics\Controllers;
 
 use Override;
 use SilverStripe\Admin\LeftAndMain;
+use SilverStripe\Control\HTTPRequest;
+use SilverStripe\Control\HTTPResponse;
+use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Forms\FieldGroup;
 use SilverStripe\Forms\FieldList;
 use SilverStripe\Forms\Form;
@@ -28,6 +31,22 @@ class AnalyticsController extends LeftAndMain implements PermissionProvider {
 
     private static string $required_permission_codes = 'CMS_ACCESS_Analytics';
 
+    private static array $allowed_actions = [
+        'chartdata',
+    ];
+
+    /**
+     * Fields whose data follows the selected date range.
+     * The hits field filters on the client and always receives all data.
+     */
+    private static array $date_range_fields = [
+        AnalyticsPagesField::class,
+        AnalyticsDeviceField::class,
+        AnalyticsBrowserField::class,
+        AnalyticsBrowserVersionField::class,
+        AnalyticsOSField::class,
+    ];
+
     #[Override]
     protected function init() {
         parent::init();
@@ -44,6 +63,23 @@ class AnalyticsController extends LeftAndMain implements PermissionProvider {
         )->addExtraClass('analytics-form-field-group'));
 
         return Form::create($this, 'AnalyticsForm', $fields);
+    }
+
+    /**
+     * Returns the chart data of all date range fields as JSON, e.g. admin/analytics/chartdata?days=30
+     * (days=0 = all data)
+     */
+    public function chartdata(HTTPRequest $request): HTTPResponse {
+        $days = max(0, (int) $request->getVar('days'));
+        $data = [];
+        foreach (static::config()->get('date_range_fields') as $fieldClass) {
+            $field = Injector::inst()->create($fieldClass)->setDays($days);
+            $data[$field->getSchemaComponent()] = $field->getChartData();
+        }
+
+        $response = HTTPResponse::create(json_encode($data, JSON_THROW_ON_ERROR));
+        $response->addHeader('Content-Type', 'application/json');
+        return $response;
     }
 
     #[Override]

@@ -22,14 +22,12 @@ class AnalyticsPagesField extends AnalyticsField
     }
 
     #[Override]
-    public function getSchemaStateDefaults()
+    public function getChartData(): array
     {
-        $state = parent::getSchemaStateDefaults();
-        $state['chartData'] = [
+        return [
             'Pages' => $this->getPages(),
             'URLs' => $this->getUrls()
         ];
-        return $state;
     }
 
     private function getPages(): array {

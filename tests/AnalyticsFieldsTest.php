@@ -7,6 +7,10 @@ use WakeWorks\Analytics\Forms\AnalyticsBrowserVersionField;
 use WakeWorks\Analytics\Forms\AnalyticsDeviceField;
 use WakeWorks\Analytics\Forms\AnalyticsHitsField;
 use WakeWorks\Analytics\Forms\AnalyticsOSField;
+use WakeWorks\Analytics\Forms\AnalyticsPagesField;
+use WakeWorks\Analytics\Models\AnalyticsLog;
+use SilverStripe\ORM\DataObject;
+use SilverStripe\ORM\Queries\SQLUpdate;
 use WakeWorks\Analytics\Middlewares\AnalyticsProcessorMiddleware;
 
 class AnalyticsFieldsTest extends FunctionalTest
@@ -110,5 +114,71 @@ class AnalyticsFieldsTest extends FunctionalTest
                 ]
             ]
         ], $result);
+    }
+
+    /**
+     * Moves the logs of the first two user agents (Chrome 60, Firefox 7) 100 days into the past
+     */
+    private function ageFirstTwoLogs(): void {
+        $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
+        $ids = AnalyticsLog::get()->sort('ID')->limit(2)->column('ID');
+        SQLUpdate::create("\"{$table}\"", ["\"Date\"" => date('Y-m-d', strtotime('-100 days'))])
+            ->addWhere(["\"ID\" IN (?, ?)" => $ids])
+            ->execute();
+    }
+
+    public function testFieldsRespectDateRange() {
+        $this->ageFirstTwoLogs();
+
+        $this->assertEquals([
+            'Firefox' => 1,
+            'Internet Explorer' => 1,
+            'Mobile Safari' => 1,
+            'Chrome Mobile' => 1
+        ], AnalyticsBrowserField::create()->setDays(30)->getChartData());
+
+        $this->assertEquals([
+            'desktop' => 2,
+            'tablet' => 1,
+            'smartphone' => 1
+        ], AnalyticsDeviceField::create()->setDays(30)->getChartData());
+
+        $this->assertEquals([
+            'Windows' => 2,
+            'iOS' => 1,
+            'Android' => 1
+        ], AnalyticsOSField::create()->setDays(30)->getChartData());
+
+        $this->assertSame(4, (int) AnalyticsPagesField::create()->setDays(30)->getChartData()['Pages'][0]['Count']);
+
+        // Covering the aged logs includes them again
+        $this->assertSame(6, array_sum(AnalyticsDeviceField::create()->setDays(365)->getChartData()));
+        // 0 = all data
+        $this->assertSame(6, array_sum(AnalyticsDeviceField::create()->setDays(0)->getChartData()));
+    }
+
+    public function testChartDataEndpoint() {
+        $this->ageFirstTwoLogs();
+
+        $this->logOut();
+        $response = $this->get('admin/analytics/chartdata?days=30');
+        // Redirects to the login form instead of returning data
+        $this->assertStringNotContainsString('application/json', (string) $response->getHeader('Content-Type'));
+        $this->assertStringNotContainsString('AnalyticsDeviceField', (string) $response->getBody());
+
+        $this->logInWithPermission('ADMIN');
+        $response = $this->get('admin/analytics/chartdata?days=30');
+        $this->assertSame(200, $response->getStatusCode(), substr(strip_tags((string) $response->getBody()), 0, 600));
+        $this->assertStringContainsString('application/json', $response->getHeader('Content-Type'));
+
+        $data = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertEqualsCanonicalizing(
+            ['AnalyticsPagesField', 'AnalyticsDeviceField', 'AnalyticsBrowserField', 'AnalyticsBrowserVersionField', 'AnalyticsOSField'],
+            array_keys($data)
+        );
+        $this->assertSame(4, array_sum($data['AnalyticsDeviceField']));
+
+        $all = json_decode($this->get('admin/analytics/chartdata?days=0')->getBody(), true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame(6, array_sum($all['AnalyticsDeviceField']));
     }
 }
