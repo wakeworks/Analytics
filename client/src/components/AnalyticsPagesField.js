@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import fieldHolder from 'components/FieldHolder/FieldHolder';
+import withDateRange from 'lib/withDateRange';
 import Chart from "react-apexcharts";
 import Skeleton from 'react-loading-skeleton'
 import i18n from 'i18n';
@@ -115,4 +116,4 @@ class AnalyticsPagesField extends Component {
     }
 }
 
-export default fieldHolder(AnalyticsPagesField);
+export default fieldHolder(withDateRange(AnalyticsPagesField, 'AnalyticsPagesField'));

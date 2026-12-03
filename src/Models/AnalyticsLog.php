@@ -18,7 +18,10 @@ class AnalyticsLog extends DataObject {
         'BrowserName' => 'Varchar(255)',
         'BrowserVersion' => 'Varchar(255)',
         'DeviceType' => 'Int',
-        'IsFirstVisit' => 'Boolean'
+        // First request of a visit: no referrer or a referrer from another site
+        'IsFirstVisit' => 'Boolean',
+        // Host of the external referrer of an entry ('' = direct). Only the domain is stored, never the URL.
+        'ReferrerDomain' => 'Varchar(255)'
     ];
 
     private static array $has_one = [
