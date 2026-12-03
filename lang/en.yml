@@ -16,3 +16,19 @@ en:
     TITLE: 'Operating Systems'
   WakeWorks\Analytics\Forms\AnalyticsPagesField:
     TITLE: 'Most viewed pages'
+  WakeWorks\Analytics\Forms\AnalyticsSummaryField:
+    TITLE: 'Overview'
+  WakeWorks\Analytics\Forms\AnalyticsReferrerField:
+    TITLE: 'Referrers'
+    DIRECT: 'Direct / unknown'
+  WakeWorks\Analytics\Extensions\PageAnalyticsExtension:
+    TAB: 'Statistics'
+    VIEWS: 'Page views'
+    ENTRIES: 'Entries'
+    ENTRIES_HELP: 'Visits that started on this page'
+    INTRO: 'Last {days} days, compared to the {days} days before.'
+    NO_COMPARISON: 'No data for the period before'
+    DAILY: 'Page views per day (max. {max})'
+    TODAY: 'today'
+    NO_VIEWS: 'No page views in this period.'
+    OPEN_PANEL: 'Open statistics'

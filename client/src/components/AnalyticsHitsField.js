@@ -3,7 +3,7 @@ import React, { Component } from 'react';
 import fieldHolder from 'components/FieldHolder/FieldHolder';
 import Chart from "react-apexcharts";
 import Skeleton from 'react-loading-skeleton'
-import { getDaysShown, setDaysShown } from 'lib/analyticsRange';
+import { getDaysShown, onDaysShownChange } from 'lib/analyticsRange';
 
 class AnalyticsHitsField extends Component {
     constructor(props) {
@@ -83,42 +83,36 @@ class AnalyticsHitsField extends Component {
         }
 
         let minDate = new Date();
-        minDate.setDate(minDate.getDate() - days);
+        // Last n days including today, same as on the server
+        minDate.setDate(minDate.getDate() - (days - 1));
         let minDateKey = `${minDate.getFullYear().toString().padStart(2, '0')}-${(minDate.getMonth() + 1).toString().padStart(2, '0')}-${minDate.getDate().toString().padStart(2, '0')}`;
 
         return series.filter((s) => s[0] >= minDateKey);
     }
 
-    handleDaysShownChange(event) {
-        const days = parseInt(event.currentTarget.value, 10);
+    componentDidMount() {
+        // The range is selected in the overview (AnalyticsSummaryField)
+        this.unsubscribe = onDaysShownChange((days) => this.handleDaysShownChange(days));
+    }
+
+    componentWillUnmount() {
+        if (this.unsubscribe) {
+            this.unsubscribe();
+        }
+    }
+
+    handleDaysShownChange(days) {
         this.setState({
             daysShown: days,
             filteredHits: this.filterSeries(this.state.hitsSeries, days),
             filteredUnique: this.filterSeries(this.state.uniqueSeries, days)
         });
-
-        // Notifies all other analytics fields, which reload their data for this range
-        setDaysShown(days);
     }
 
     render() {
         return (
             <div>
                 <div class="analytics-field__box">
-                    <div class="choose-box">
-                        <div class="choose-box__wrapper">
-                            {
-                                [[7, "7D"], [30, "1M"], [90, "3M"], [365, "1Y"], [0, "All"]].map((entry) => {
-                                    return (
-                                        <div className={"choose-box__field " + (this.state.daysShown == entry[0] ? "active" : "") }>
-                                            <input type="radio" id={"daysshown-" + entry[0]} name="daysshown" value={entry[0]} onChange={this.handleDaysShownChange} />
-                                            <label for={"daysshown-" + entry[0]}>{entry[1]}</label>
-                                        </div>
-                                    )
-                                })
-                            }
-                        </div>
-                    </div>
                     { !this.state.hitsSeries || !this.state.uniqueSeries && <Skeleton count={10} /> }
                     { !!this.state.hitsSeries && !!this.state.uniqueSeries && <Chart
                         options={this.getChartOptions()}

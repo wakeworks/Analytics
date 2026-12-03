@@ -8,7 +8,6 @@ use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\HTTPResponse;
 use SilverStripe\Core\Injector\Injector;
 use WakeWorks\Analytics\Analytics;
-use WakeWorks\Analytics\Middlewares\AnalyticsProcessorMiddleware;
 use WakeWorks\Analytics\Models\AnalyticsVerification;
 
 class AnalyticsVerificationController extends Controller {
@@ -34,11 +33,8 @@ class AnalyticsVerificationController extends Controller {
     }
 
     public function imageverification(HTTPRequest $request): HTTPResponse {
-        // We set the session in the request before, so if it's not there, it's probably a bot.
-        if(!$request->getSession()->get(AnalyticsProcessorMiddleware::class . 'Visited')) {
-            return HTTPResponse::create('', 204);
-        }
-
+        // The UUID is random, only valid for one page view and expires after 5 minutes.
+        // Clients that don't load images (most bots) never confirm their page view.
         $uuid = $request->param('UUID');
         $verification = AnalyticsVerification::get_by_uuid($uuid);
         if(!$verification) {

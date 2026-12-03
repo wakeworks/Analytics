@@ -18,6 +18,8 @@ use WakeWorks\Analytics\Forms\AnalyticsBrowserVersionField;
 use WakeWorks\Analytics\Forms\AnalyticsDeviceField;
 use WakeWorks\Analytics\Forms\AnalyticsOSField;
 use WakeWorks\Analytics\Forms\AnalyticsPagesField;
+use WakeWorks\Analytics\Forms\AnalyticsReferrerField;
+use WakeWorks\Analytics\Forms\AnalyticsSummaryField;
 use WakeWorks\Analytics\Models\AnalyticsLog;
 
 class AnalyticsController extends LeftAndMain implements PermissionProvider {
@@ -40,7 +42,9 @@ class AnalyticsController extends LeftAndMain implements PermissionProvider {
      * The hits field filters on the client and always receives all data.
      */
     private static array $date_range_fields = [
+        AnalyticsSummaryField::class,
         AnalyticsPagesField::class,
+        AnalyticsReferrerField::class,
         AnalyticsDeviceField::class,
         AnalyticsBrowserFamilyField::class,
         AnalyticsBrowserVersionField::class,
@@ -54,8 +58,10 @@ class AnalyticsController extends LeftAndMain implements PermissionProvider {
 
     public function AnalyticsForm(): Form {
         $fields = FieldList::create(FieldGroup::create(
+            AnalyticsSummaryField::create(),
             AnalyticsHitsField::create(),
             AnalyticsPagesField::create(),
+            AnalyticsReferrerField::create(),
             AnalyticsDeviceField::create(),
             AnalyticsBrowserFamilyField::create(),
             AnalyticsBrowserVersionField::create(),

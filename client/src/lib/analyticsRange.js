@@ -10,6 +10,9 @@ const CACHE_TTL = 10000;
 
 const cache = {};
 
+// [days, label], 0 = all data
+export const RANGES = [[7, '7D'], [30, '1M'], [90, '3M'], [365, '1Y'], [0, 'All']];
+
 export const getDaysShown = () => {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored === null) {

@@ -3,6 +3,7 @@
 namespace WakeWorks\Analytics\Middlewares;
 
 use AnalyticsGarbageCollectionTask;
+use SilverStripe\Control\Director;
 use SilverStripe\Control\HTTPRequest;
 use SilverStripe\Control\Middleware\HTTPMiddleware;
 use DeviceDetector\DeviceDetector;
@@ -30,6 +31,12 @@ class AnalyticsProcessorMiddleware implements HTTPMiddleware {
     private static int $preserve_for_days = 365;
 
     private static int $gc_divisor = 0;
+
+    /**
+     * Further hosts of this site (e.g. other domains of a multi domain setup), a referrer from them
+     * does not start a new visit. The host of the request and of the base URL are always internal.
+     */
+    private static array $internal_hosts = [];
 
     public function process(HTTPRequest $request, callable $delegate)
     {
@@ -101,9 +108,11 @@ class AnalyticsProcessorMiddleware implements HTTPMiddleware {
 
         $currentModel->processAfterDelegate($request, $response);
 
-        if(!$request->getSession()->get(self::class . 'Visited')) {
+        // No cookie/session: a request is the entry of a visit if it doesn't come from this site
+        $referrerDomain = $this->getExternalReferrerDomain($request);
+        if($referrerDomain !== null) {
             $currentModel->IsFirstVisit = true;
-            $request->getSession()->set(self::class . 'Visited', true);
+            $currentModel->ReferrerDomain = $referrerDomain;
         }
 
         if($insertImageTracking) {
@@ -125,6 +134,40 @@ class AnalyticsProcessorMiddleware implements HTTPMiddleware {
         }
 
         return $response;
+    }
+
+    /**
+     * Host of the referrer if the request is the entry of a visit: '' without referrer (direct),
+     * the (normalised) host for external referrers, null for navigation within this site.
+     */
+    public function getExternalReferrerDomain(HTTPRequest $request): ?string
+    {
+        $referrer = (string) $request->getHeader('Referer');
+        $referrerHost = $referrer !== '' ? parse_url($referrer, PHP_URL_HOST) : null;
+        if(!is_string($referrerHost) || $referrerHost === '') {
+            return '';
+        }
+
+        $referrerHost = self::normalise_host($referrerHost);
+        $internalHosts = array_map(
+            self::normalise_host(...),
+            array_merge(
+                [(string) $request->getHeader('Host'), (string) parse_url(Director::absoluteBaseURL(), PHP_URL_HOST)],
+                (array) $this->config()->get('internal_hosts')
+            )
+        );
+
+        return in_array($referrerHost, $internalHosts, true) ? null : $referrerHost;
+    }
+
+    /**
+     * Lower case, without port and leading "www."
+     */
+    public static function normalise_host(string $host): string
+    {
+        $host = strtolower(trim($host));
+        $host = (string) preg_replace('/:\d+$/', '', $host);
+        return (string) preg_replace('/^www\./', '', $host);
     }
 
     public function isAdminUrl($url): bool

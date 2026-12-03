@@ -83,3 +83,138 @@
         }
     }
 }
+
+// Overview with key figures, full width above the charts
+.analytics-field.analytics-summary-field {
+    display: block;
+
+    .form__field-holder {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+.analytics-summary {
+    &__tiles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    &__tile {
+        flex: 1 1 12rem;
+        border: 1px solid #ced5e1;
+        border-radius: 3px;
+        padding: 1rem;
+    }
+
+    &__label {
+        color: #566b8d;
+        font-size: 0.9em;
+    }
+
+    &__value {
+        font-size: 2em;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #005a93;
+    }
+
+    &__comparison {
+        color: #566b8d;
+        font-size: 0.85em;
+    }
+
+    &__delta {
+        font-weight: 600;
+
+        &--up {
+            color: #1d7a36;
+        }
+
+        &--down {
+            color: #c2251d;
+        }
+    }
+}
+
+// Statistics tab of a page (PageAnalyticsExtension)
+.page-analytics {
+    max-width: 40rem;
+
+    &__intro {
+        color: #566b8d;
+    }
+
+    &__tiles {
+        display: flex;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+    }
+
+    &__tile {
+        flex: 1 1 0;
+        border: 1px solid #ced5e1;
+        border-radius: 3px;
+        padding: 1rem;
+        background: #fff;
+    }
+
+    &__label {
+        color: #566b8d;
+        font-size: 0.9em;
+    }
+
+    &__value {
+        font-size: 2em;
+        font-weight: 600;
+        line-height: 1.3;
+        color: #005a93;
+    }
+
+    &__comparison {
+        color: #566b8d;
+        font-size: 0.85em;
+    }
+
+    &__delta {
+        font-weight: 600;
+
+        &--up {
+            color: #1d7a36;
+        }
+
+        &--down {
+            color: #c2251d;
+        }
+    }
+
+    &__chart {
+        margin-bottom: 1.5rem;
+    }
+
+    &__sparkline {
+        display: block;
+        width: 100%;
+        height: 60px;
+        margin-top: 0.5rem;
+
+        polygon {
+            fill: rgba(0, 90, 147, 0.15);
+        }
+
+        polyline {
+            fill: none;
+            stroke: #005a93;
+            stroke-width: 2;
+            vector-effect: non-scaling-stroke;
+        }
+    }
+
+    &__axis {
+        display: flex;
+        justify-content: space-between;
+        color: #566b8d;
+        font-size: 0.8em;
+    }
+}

@@ -9,6 +9,9 @@ use WakeWorks\Analytics\Forms\AnalyticsDeviceField;
 use WakeWorks\Analytics\Forms\AnalyticsHitsField;
 use WakeWorks\Analytics\Forms\AnalyticsOSField;
 use WakeWorks\Analytics\Forms\AnalyticsPagesField;
+use WakeWorks\Analytics\Forms\AnalyticsReferrerField;
+use WakeWorks\Analytics\Forms\AnalyticsSummaryField;
+use WakeWorks\Analytics\Stats\AnalyticsStats;
 use WakeWorks\Analytics\Models\AnalyticsLog;
 use SilverStripe\ORM\DataObject;
 use SilverStripe\ORM\Queries\SQLUpdate;
@@ -202,12 +205,70 @@ class AnalyticsFieldsTest extends FunctionalTest
 
         $data = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
         $this->assertEqualsCanonicalizing(
-            ['AnalyticsPagesField', 'AnalyticsDeviceField', 'AnalyticsBrowserFamilyField', 'AnalyticsBrowserVersionField', 'AnalyticsOSField'],
+            ['AnalyticsSummaryField', 'AnalyticsPagesField', 'AnalyticsReferrerField', 'AnalyticsDeviceField', 'AnalyticsBrowserFamilyField', 'AnalyticsBrowserVersionField', 'AnalyticsOSField'],
             array_keys($data)
         );
         $this->assertSame(4, array_sum($data['AnalyticsDeviceField']));
 
         $all = json_decode($this->get('admin/analytics/chartdata?days=0')->getBody(), true, 512, JSON_THROW_ON_ERROR);
         $this->assertSame(6, array_sum($all['AnalyticsDeviceField']));
+    }
+
+    public function testReferrerField() {
+        $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
+        $ids = AnalyticsLog::get()->sort('ID')->limit(2)->column('ID');
+        SQLUpdate::create("\"{$table}\"", ["\"ReferrerDomain\"" => 'google.com'])
+            ->addWhere(["\"ID\" IN (?, ?)" => $ids])
+            ->execute();
+
+        $direct = _t(AnalyticsReferrerField::class . '.DIRECT', 'Direct / unknown');
+        $this->assertSame([$direct => 4, 'google.com' => 2], AnalyticsReferrerField::create()->getChartData());
+    }
+
+    public function testSummaryField() {
+        $this->ageFirstTwoLogs();
+
+        $this->assertSame([
+            'Days' => 30,
+            'Current' => ['Views' => 4, 'Visits' => 4],
+            'Previous' => ['Views' => 0, 'Visits' => 0],
+        ], AnalyticsSummaryField::create()->setDays(30)->getChartData());
+
+        // The aged logs (100 days ago) fall into the 90 days before the last 90 days
+        $this->assertSame([
+            'Days' => 90,
+            'Current' => ['Views' => 4, 'Visits' => 4],
+            'Previous' => ['Views' => 2, 'Visits' => 2],
+        ], AnalyticsSummaryField::create()->setDays(90)->getChartData());
+
+        $this->assertSame([
+            'Days' => 0,
+            'Current' => ['Views' => 6, 'Visits' => 6],
+            'Previous' => null,
+        ], AnalyticsSummaryField::create()->getChartData());
+    }
+
+    public function testDailyViewsPerPage() {
+        $page = $this->objFromFixture('Page', 'home');
+        $daily = AnalyticsStats::daily_views(30, $page->ID);
+
+        $this->assertCount(30, $daily);
+        $this->assertSame(6, $daily[date('Y-m-d')]);
+        $this->assertSame(date('Y-m-d', strtotime('-29 days')), array_key_first($daily));
+        $this->assertSame(0, array_sum(AnalyticsStats::daily_views(30, $page->ID + 1000)));
+    }
+
+    public function testPageStatisticsTab() {
+        $page = $this->objFromFixture('Page', 'home');
+
+        $this->logInWithPermission('CMS_ACCESS_Analytics');
+        $tab = $page->getCMSFields()->fieldByName('Root.Analytics');
+        $this->assertNotNull($tab, 'Statistics tab is shown with analytics permission');
+        $html = $tab->fieldByName('PageAnalytics')->getContent();
+        $this->assertStringContainsString('page-analytics__sparkline', $html);
+        $this->assertMatchesRegularExpression('#page-analytics__value">\s*6\s*<#', $html);
+
+        $this->logInWithPermission('CMS_ACCESS_CMSMain');
+        $this->assertNull($page->getCMSFields()->fieldByName('Root.Analytics'), 'No tab without analytics permission');
     }
 }
