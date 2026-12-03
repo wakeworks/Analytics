@@ -3,6 +3,7 @@
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
 use WakeWorks\Analytics\Forms\AnalyticsBrowserField;
+use WakeWorks\Analytics\Forms\AnalyticsBrowserFamilyField;
 use WakeWorks\Analytics\Forms\AnalyticsBrowserVersionField;
 use WakeWorks\Analytics\Forms\AnalyticsDeviceField;
 use WakeWorks\Analytics\Forms\AnalyticsHitsField;
@@ -60,6 +61,34 @@ class AnalyticsFieldsTest extends FunctionalTest
             'Mobile Safari' => 1,
             'Chrome Mobile' => 1
         ], $result);
+    }
+
+    public function testBrowserFamilyField() {
+        $result = AnalyticsBrowserFamilyField::create()->getChartData();
+
+        // Chrome + Chrome Mobile => Chrome, Firefox 7 + 54 => Firefox, Mobile Safari => Safari
+        $this->assertSame([
+            'Chrome' => 2,
+            'Firefox' => 2,
+            'Internet Explorer' => 1,
+            'Safari' => 1
+        ], $this->sortByCountThenName($result));
+    }
+
+    public function testBrowserFamilyFieldEdgeIsOwnFamily() {
+        $table = DataObject::getSchema()->tableName(AnalyticsLog::class);
+        SQLUpdate::create("\"{$table}\"", ["\"BrowserName\"" => 'PS'])
+            ->addWhere(["\"BrowserName\" = ?" => 'IE'])
+            ->execute();
+
+        $result = AnalyticsBrowserFamilyField::create()->getChartData();
+        $this->assertSame(1, $result['Microsoft Edge']);
+        $this->assertArrayNotHasKey('Internet Explorer', $result);
+    }
+
+    private function sortByCountThenName(array $map): array {
+        uksort($map, fn ($a, $b) => [$map[$b], $a] <=> [$map[$a], $b]);
+        return $map;
     }
 
     public function testBrowserVersionField() {
@@ -173,7 +202,7 @@ class AnalyticsFieldsTest extends FunctionalTest
 
         $data = json_decode($response->getBody(), true, 512, JSON_THROW_ON_ERROR);
         $this->assertEqualsCanonicalizing(
-            ['AnalyticsPagesField', 'AnalyticsDeviceField', 'AnalyticsBrowserField', 'AnalyticsBrowserVersionField', 'AnalyticsOSField'],
+            ['AnalyticsPagesField', 'AnalyticsDeviceField', 'AnalyticsBrowserFamilyField', 'AnalyticsBrowserVersionField', 'AnalyticsOSField'],
             array_keys($data)
         );
         $this->assertSame(4, array_sum($data['AnalyticsDeviceField']));

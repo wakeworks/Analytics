@@ -13,7 +13,7 @@ use SilverStripe\Forms\Form;
 use SilverStripe\Security\PermissionProvider;
 use WakeWorks\Analytics\Extensions\SubsitesExtension;
 use WakeWorks\Analytics\Forms\AnalyticsHitsField;
-use WakeWorks\Analytics\Forms\AnalyticsBrowserField;
+use WakeWorks\Analytics\Forms\AnalyticsBrowserFamilyField;
 use WakeWorks\Analytics\Forms\AnalyticsBrowserVersionField;
 use WakeWorks\Analytics\Forms\AnalyticsDeviceField;
 use WakeWorks\Analytics\Forms\AnalyticsOSField;
@@ -42,7 +42,7 @@ class AnalyticsController extends LeftAndMain implements PermissionProvider {
     private static array $date_range_fields = [
         AnalyticsPagesField::class,
         AnalyticsDeviceField::class,
-        AnalyticsBrowserField::class,
+        AnalyticsBrowserFamilyField::class,
         AnalyticsBrowserVersionField::class,
         AnalyticsOSField::class,
     ];
@@ -57,7 +57,7 @@ class AnalyticsController extends LeftAndMain implements PermissionProvider {
             AnalyticsHitsField::create(),
             AnalyticsPagesField::create(),
             AnalyticsDeviceField::create(),
-            AnalyticsBrowserField::create(),
+            AnalyticsBrowserFamilyField::create(),
             AnalyticsBrowserVersionField::create(),
             AnalyticsOSField::create()
         )->addExtraClass('analytics-form-field-group'));

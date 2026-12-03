@@ -67,4 +67,7 @@ class AnalyticsBrowserField extends Component {
     }
 }
 
+// Also used for the browser families chart
+export { AnalyticsBrowserField as AnalyticsBrowserChart };
+
 export default fieldHolder(withDateRange(AnalyticsBrowserField, 'AnalyticsBrowserField'));
