@@ -9,9 +9,9 @@ use SilverStripe\ORM\DataObject;
 
 class AnalyticsLog extends DataObject {
 
-    private static $table_name = 'AnalyticsLog';
+    private static string $table_name = 'AnalyticsLog';
 
-    private static $db = [
+    private static array $db = [
         'Date' => 'Date',
         'OSName' => 'Varchar(255)',
         'OSVersion' => 'Varchar(255)',
@@ -21,20 +21,20 @@ class AnalyticsLog extends DataObject {
         'IsFirstVisit' => 'Boolean'
     ];
 
-    private static $has_one = [
+    private static array $has_one = [
         'Page' => SiteTree::class,
         'URL' => AnalyticsURL::class
     ];
 
-    private static $indexes = [
+    private static array $indexes = [
         'Date' => true
     ];
 
-    public function processBeforeDelegate(HTTPRequest $request) {
+    public function processBeforeDelegate(HTTPRequest $request): void {
         $this->extend('updateProcessBeforeDelegate', $request);
     }
 
-    public function processAfterDelegate(HTTPRequest $request, HTTPResponse $response) {
+    public function processAfterDelegate(HTTPRequest $request, HTTPResponse $response): void {
         $this->extend('updateProcessAfterDelegate', $request, $response);
     }
 }

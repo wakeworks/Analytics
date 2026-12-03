@@ -18,19 +18,23 @@ use WakeWorks\Analytics\Forms\AnalyticsPagesField;
 use WakeWorks\Analytics\Models\AnalyticsLog;
 
 class AnalyticsController extends LeftAndMain implements PermissionProvider {
-    private static $url_segment = 'analytics';
-    private static $menu_title  = 'Analytics';
-    private static $menu_priority = 0;
-    private static $menu_icon_class = 'font-icon-chart-pie';
-    private static $required_permission_codes = 'CMS_ACCESS_Analytics';
+    private static string $url_segment = 'analytics';
+
+    private static string $menu_title  = 'Analytics';
+
+    private static int $menu_priority = 0;
+
+    private static string $menu_icon_class = 'font-icon-chart-pie';
+
+    private static string $required_permission_codes = 'CMS_ACCESS_Analytics';
 
     #[Override]
-    public function init() {
+    protected function init() {
         parent::init();
     }
 
-    public function AnalyticsForm() {
-        $fields = new FieldList(FieldGroup::create(
+    public function AnalyticsForm(): Form {
+        $fields = FieldList::create(FieldGroup::create(
             AnalyticsHitsField::create(),
             AnalyticsPagesField::create(),
             AnalyticsDeviceField::create(),
@@ -39,13 +43,13 @@ class AnalyticsController extends LeftAndMain implements PermissionProvider {
             AnalyticsOSField::create()
         )->addExtraClass('analytics-form-field-group'));
 
-        return new Form($this, 'AnalyticsForm', $fields, null, null);
+        return Form::create($this, 'AnalyticsForm', $fields);
     }
 
     #[Override]
     public function providePermissions() {
         return [
-            self::$required_permission_codes => [
+            static::config()->get('required_permission_codes') => [
                 'name' => _t(
                     'SilverStripe\\CMS\\Controllers\\CMSMain.ACCESS',
                     "Access to '{title}' section",
