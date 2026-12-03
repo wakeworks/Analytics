@@ -21,11 +21,9 @@ class AnalyticsBrowserField extends AnalyticsField
     }
 
     #[Override]
-    public function getSchemaStateDefaults()
+    public function getChartData(): array
     {
-        $state = parent::getSchemaStateDefaults();
-        $state['chartData'] = $this->getBrowsers();
-        return $state;
+        return $this->getBrowsers();
     }
 
     /**

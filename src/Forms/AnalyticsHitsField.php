@@ -19,14 +19,12 @@ class AnalyticsHitsField extends AnalyticsField
     }
 
     #[Override]
-    public function getSchemaStateDefaults()
+    public function getChartData(): array
     {
-        $state = parent::getSchemaStateDefaults();
-        $state['chartData'] = [
+        return [
             'Hits' => $this->getDailyState(),
             'Unique' => $this->getDailyState(true)
         ];
-        return $state;
     }
 
     private function getDailyState(bool $unique = false): array {

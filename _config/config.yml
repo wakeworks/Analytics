@@ -20,3 +20,7 @@ SilverStripe\Control\Controller:
 SilverStripe\Admin\LeftAndMain:
   extensions:
     - WakeWorks\Analytics\Extensions\LeftAndMainExtension
+
+SilverStripe\CMS\Model\SiteTree:
+  extensions:
+    pageanalytics: WakeWorks\Analytics\Extensions\PageAnalyticsExtension

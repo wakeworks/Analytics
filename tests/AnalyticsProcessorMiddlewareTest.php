@@ -1,5 +1,6 @@
 <?php
 
+use SilverStripe\Control\Director;
 use SilverStripe\Core\Config\Config;
 use SilverStripe\Dev\FunctionalTest;
 use WakeWorks\Analytics\Middlewares\AnalyticsProcessorMiddleware;
@@ -58,20 +59,43 @@ class AnalyticsProcessorMiddlewareTest extends FunctionalTest
         $this->assertEquals($countBefore, AnalyticsLog::get()->count());
     }
 
-    public function testUniqueVisitors() {
-        // Make sure to clear session
-        $this->logOut();
+    public function testVisitsAreDetectedByReferrer() {
         $countBefore = AnalyticsLog::get()->count();
+        $link = $this->homePage->RelativeLink();
+        $internalReferrer = Director::absoluteURL('/about-us/?q=1');
 
-        $this->get($this->homePage->RelativeLink());
-        $this->assertEquals($countBefore + 1, AnalyticsLog::get()->count());
-        $this->get($this->homePage->RelativeLink());
-        $this->get($this->homePage->RelativeLink());
-        $this->assertEquals($countBefore + 1, AnalyticsLog::get()->filter(['IsFirstVisit' => true])->count());
+        // Direct entry (no referrer)
+        $this->get($link);
+        // Navigation within the site
+        $this->get($link, null, ['Referer' => $internalReferrer]);
+        $this->get($link, null, ['Referer' => $internalReferrer]);
+        // Entry from another site, only the host is stored
+        $this->get($link, null, ['Referer' => 'https://www.Google.com/search?q=secret+query']);
+        // Configured alternative domain of this site
+        Config::modify()->set(AnalyticsProcessorMiddleware::class, 'internal_hosts', ['other-domain.example']);
+        $this->get($link, null, ['Referer' => 'https://other-domain.example/page']);
 
+        $this->assertSame(5, AnalyticsLog::get()->count() - $countBefore);
+
+        $new = AnalyticsLog::get()->sort('ID', 'DESC')->limit(5)->toArray();
+        $new = array_reverse($new);
+        $this->assertEquals([true, false, false, true, false], array_map(fn ($log) => (bool) $log->IsFirstVisit, $new));
+        $this->assertSame('', (string) $new[0]->ReferrerDomain);
+        $this->assertNull($new[1]->ReferrerDomain);
+        $this->assertSame('google.com', $new[3]->ReferrerDomain);
+    }
+
+    public function testNoSessionIsStarted() {
         $this->logOut();
         $this->get($this->homePage->RelativeLink());
-        $this->assertEquals($countBefore + 2, AnalyticsLog::get()->filter(['IsFirstVisit' => true])->count());
+
+        $this->assertNull($this->session()->get(AnalyticsProcessorMiddleware::class . 'Visited'));
+        $this->assertEmpty($this->session()->getAll(), 'Tracking must not write to the session (no cookie)');
+    }
+
+    public function testNormaliseHost() {
+        $this->assertSame('example.com', AnalyticsProcessorMiddleware::normalise_host('WWW.Example.com:8443'));
+        $this->assertSame('sub.example.com', AnalyticsProcessorMiddleware::normalise_host('sub.example.com'));
     }
 
     public function testImageTracking() {
@@ -82,12 +106,17 @@ class AnalyticsProcessorMiddlewareTest extends FunctionalTest
         $this->assertNotFalse(preg_match("/<img src=\"\\/_analytics\\/imageverification\\/(.*?)\"/", $body, $matches));
         $this->assertArrayHasKey(1, $matches);
 
-        // Call verification url
-        $this->get('/_analytics/imageverification/' . $matches[1]);
+        // Nothing is logged before the image has been loaded
+        $countBefore = AnalyticsLog::get()->count();
 
-        // Check if no new log is created for the image verification & check that it's verified
-        $nextModel = AnalyticsLog::get()->sort('ID', 'DESC')->first();
-        $this->assertNotNull($nextModel);
+        // Call verification url, works without session/cookie
+        $this->logOut();
+        $this->get('/_analytics/imageverification/' . $matches[1]);
+        $this->assertSame($countBefore + 1, AnalyticsLog::get()->count());
+
+        // The UUID can only be used once
+        $this->get('/_analytics/imageverification/' . $matches[1]);
+        $this->assertSame($countBefore + 1, AnalyticsLog::get()->count());
     }
 
     public function testGC() {

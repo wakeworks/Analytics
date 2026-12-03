@@ -21,11 +21,9 @@ class AnalyticsOSField extends AnalyticsField
     }
 
     #[Override]
-    public function getSchemaStateDefaults()
+    public function getChartData(): array
     {
-        $state = parent::getSchemaStateDefaults();
-        $state['chartData'] = $this->getOS();
-        return $state;
+        return $this->getOS();
     }
 
     /**
