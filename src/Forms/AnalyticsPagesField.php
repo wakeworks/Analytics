@@ -36,7 +36,7 @@ class AnalyticsPagesField extends AnalyticsField
         $siteTreeTable = DataObject::getSchema()->tableName(SiteTree::class);
         $query = parent::createSQLSelect();
         $query->setSelect("\"{$table}\".\"PageID\"");
-        $query->addSelect("\"{$siteTreeTable}\".\"Title\"");
+        $query->addSelect("MAX(\"{$siteTreeTable}\".\"Title\")");
         $query->addSelect("COUNT(*) as Count");
         $query->addLeftJoin(
             '(' . (new DataQuery(SiteTree::class))->sql($params) . ')',
